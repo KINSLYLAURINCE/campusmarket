@@ -84,4 +84,23 @@ describe('WalletPage', () => {
     expect(refresh).toHaveBeenCalledTimes(1)
     expect(await screen.findByText(/session expired/i)).toBeTruthy()
   })
+
+  it('keeps focus in the custom amount input after each keystroke', async () => {
+    getWalletMock.mockResolvedValue(readyWallet)
+    render(<WalletPage />)
+    await screen.findByText('Movement ledger')
+
+    fireEvent.click(screen.getByRole('button', { name: /Top up/ }))
+    const input = screen.getByLabelText(/Custom amount/i)
+    input.focus()
+
+    fireEvent.change(input, { target: { value: '12000' } })
+    expect(document.activeElement).toBe(input)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(input.value).toBe('12000')
+
+    fireEvent.change(input, { target: { value: '120000' } })
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe('120000')
+  })
 })
