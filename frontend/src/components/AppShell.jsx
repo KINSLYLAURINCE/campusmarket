@@ -90,7 +90,7 @@ export default function AppShell({ children }) {
     <div className="min-h-svh">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[86px] flex-col items-center border-r border-ink/10 bg-chalk/70 px-3 py-5 lg:flex">
         <Link to="/" className="rounded-xl" aria-label={t('shell.homeAria')}>
-          <img src="/favicon.svg" alt="CampusMarket" className="h-12 w-12" />
+          <img src="/iublogo.jpg" alt="CampusMarket" className="h-12 w-12 rounded-xl object-cover" />
         </Link>
         <nav className="mt-10 flex w-full flex-1 flex-col gap-2" aria-label={t('shell.nav.main')}>
           {allLinks.map((link) => (
@@ -113,7 +113,7 @@ export default function AppShell({ children }) {
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/92 backdrop-blur-md lg:ml-[86px]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/campusmarket-logo.svg" alt="CampusMarket" className="h-10 w-auto sm:h-11" />
+            <img src="/iublogo.jpg" alt="CampusMarket" className="h-10 w-auto rounded-lg object-contain sm:h-11" />
           </Link>
 
           <div className="flex items-center gap-2">

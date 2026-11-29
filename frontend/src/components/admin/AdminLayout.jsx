@@ -69,7 +69,7 @@ export default function AdminLayout() {
     <div className="min-h-svh">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[86px] flex-col items-center border-r border-ink/10 bg-chalk/70 px-3 py-5 lg:flex">
         <Link to="/admin/overview" className="rounded-xl" aria-label={t('adminShell.nav.homeAria')}>
-          <img src="/favicon.svg" alt="CampusMarket" className="h-12 w-12" />
+          <img src="/iublogo.jpg" alt="CampusMarket" className="h-12 w-12 rounded-xl object-cover" />
         </Link>
         <nav
           className="rail-scroll mt-10 flex min-h-0 w-full flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pb-2 pr-1"
@@ -95,7 +95,7 @@ export default function AdminLayout() {
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/92 backdrop-blur-md lg:ml-[86px]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link to="/admin/overview" className="flex items-center gap-2.5">
-            <img src="/campusmarket-logo.svg" alt="CampusMarket" className="h-10 w-auto sm:h-11" />
+            <img src="/iublogo.jpg" alt="CampusMarket" className="h-10 w-auto rounded-lg object-contain sm:h-11" />
             <span className="hidden items-center gap-1.5 rounded-full border border-ink/10 bg-chalk px-3 py-1 text-xs font-bold text-ink/70 sm:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {t('adminShell.console')}
