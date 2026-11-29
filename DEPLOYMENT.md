@@ -63,6 +63,9 @@ Backend `.env` on the VPS contains real production values; secrets are intention
 - `MAIL_PASSWORD` set in `/var/www/campusmarket/backend/.env` only
 - `MAIL_FROM_ADDRESS` set in `/var/www/campusmarket/backend/.env`
 - `MAIL_FROM_NAME` kept from app config
+- `DEMO_ADMIN_EMAIL` set in `/var/www/campusmarket/backend/.env` only
+- `DEMO_ADMIN_PASSWORD` set in `/var/www/campusmarket/backend/.env` only
+- `php artisan admin:credentials` applied after each deployment that changes either value
 
 Frontend production build config is committed as `frontend/.env.production`:
 
@@ -96,7 +99,7 @@ Frontend production build config is committed as `frontend/.env.production`:
 - SMTP auth check returned `SMTP_AUTH_OK`.
 - Laravel test email send returned `MAIL_SEND_OK`.
 - Frontend lint passed with warnings only; frontend production build passed.
-- Backend feature suite passed: 88 tests, 374 assertions.
+- Backend feature suite passed: 108 tests, 522 assertions.
 
 ## Redeploy Commands
 
@@ -111,6 +114,7 @@ php artisan migrate --force
 php artisan storage:link
 php artisan optimize:clear
 php artisan config:cache
+php artisan admin:credentials
 php artisan view:cache
 
 cd ../frontend
@@ -119,6 +123,7 @@ npm run build
 ```
 
 Run `php artisan db:seed --force` only when provisioning a fresh database; do not include it in routine redeploys.
+Run `php artisan admin:credentials` from `backend` on every redeploy; it updates the single admin account without reseeding.
 
 ## Rotate SMTP Credentials Later
 
@@ -139,5 +144,5 @@ systemctl reload php8.3-fpm
 ## Notes
 
 - The old `deploycampus.somady.online` domain did not resolve and is not used.
-- Demo accounts created by seeding still use predictable demo passwords; rotate or remove them before real public use.
+- Seeding requires `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`; remove demo accounts before real public use and set `DEMO_MEMBER_PASSWORD` only if the seeded demo member is retained.
 - The served logo is the single canonical asset at `frontend/public/iublogo.jpg`.

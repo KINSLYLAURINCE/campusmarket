@@ -5,6 +5,7 @@ import * as api from '../lib/api'
 
 vi.mock('../lib/api', () => ({
   login: vi.fn(),
+  verifyLoginOtp: vi.fn(),
   register: vi.fn(),
   getSession: vi.fn(),
   logout: vi.fn(),
@@ -207,6 +208,47 @@ describe('AuthProvider', () => {
 
     expect(result.current.user).toBeNull()
     expect(result.current.wallet).toBeNull()
+    expect(result.current.status).toBe('ready')
+  })
+
+  it('returns an admin two-factor challenge without completing authentication', async () => {
+    const challenge = {
+      two_factor_required: true,
+      email: 'admin@example.com',
+      message: 'A verification code has been sent to your email address.',
+    }
+    api.getSession.mockResolvedValueOnce(guestSession)
+    api.login.mockResolvedValue(challenge)
+
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider })
+    let output
+
+    await act(async () => {
+      output = await result.current.login({
+        email: challenge.email,
+        password: 'AdminPass123!',
+      })
+    })
+
+    expect(output).toEqual(challenge)
+    expect(api.getSession).toHaveBeenCalledTimes(1)
+    expect(result.current.user).toBeNull()
+    expect(result.current.status).toBe('ready')
+  })
+
+  it('completes authentication after the admin otp is verified', async () => {
+    const admin = { id: 1, name: 'Campus Admin', role: 'admin' }
+    api.getSession.mockResolvedValueOnce(guestSession).mockResolvedValueOnce({ user: admin, wallet: null })
+    api.verifyLoginOtp.mockResolvedValue({ user: admin, message: 'Verification code confirmed.' })
+
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider })
+
+    await act(async () => {
+      await result.current.verifyLoginOtp({ email: admin.email, otp: '123456' })
+    })
+
+    expect(api.verifyLoginOtp).toHaveBeenCalledWith({ email: admin.email, otp: '123456' })
+    expect(result.current.user).toEqual(admin)
     expect(result.current.status).toBe('ready')
   })
 })

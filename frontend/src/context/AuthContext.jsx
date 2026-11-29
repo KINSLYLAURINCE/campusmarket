@@ -95,12 +95,26 @@ export function AuthProvider({ children }) {
         verified ? successMessage : t('wallet.toasts.sessionUnverified'),
         verified ? 'success' : 'error',
       )
+
+      return result
     },
     [applySession, clearSession, notify],
   )
 
   const login = useCallback(
-    (payload) => completeAuth(() => api.login(payload), t('wallet.toasts.login')),
+    async (payload) => {
+      const result = await api.login(payload)
+
+      if (result?.two_factor_required) return result
+
+      await completeAuth(() => Promise.resolve(result), t('wallet.toasts.login'))
+      return result
+    },
+    [completeAuth],
+  )
+
+  const verifyLoginOtp = useCallback(
+    (payload) => completeAuth(() => api.verifyLoginOtp(payload), t('wallet.toasts.login')),
     [completeAuth],
   )
 
@@ -136,6 +150,7 @@ export function AuthProvider({ children }) {
       notice,
       notify,
       login,
+      verifyLoginOtp,
       register,
       logout,
       refresh,
@@ -151,6 +166,7 @@ export function AuthProvider({ children }) {
       notice,
       notify,
       login,
+      verifyLoginOtp,
       register,
       logout,
       refresh,

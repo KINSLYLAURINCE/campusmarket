@@ -16,6 +16,10 @@ const USE_MOCKS =
 
 export const isMockMode = USE_MOCKS
 
+const MOCK_OTP_DISCLOSURE = USE_MOCKS && (import.meta.env.DEV || import.meta.env.MODE === 'test')
+
+const MOCK_ADMIN_EMAIL = String(import.meta.env.VITE_DEMO_ADMIN_EMAIL || 'admin@campus.test').toLowerCase()
+
 function localizedSearchText(item, fields) {
   return fields
     .map(([field, keyField, paramsField]) =>
@@ -349,37 +353,111 @@ export async function getSession(cacheBust = false) {
   return request(cacheBust ? `/api/session?_=${Date.now()}` : '/api/session')
 }
 
+function mockIsAdminEmail(email) {
+  return email === MOCK_ADMIN_EMAIL
+}
+
+function mockApplyLogin(email) {
+  const state = readMock()
+  const admin = mockIsAdminEmail(email)
+  const id = admin ? 1 : state.user?.id || 2
+
+  state.user = {
+    id,
+    public_id: publicId('user', id),
+    name: admin ? t('api.defaults.adminName') : t('api.defaults.memberName'),
+    name_key: admin ? 'mock.name.admin' : 'mock.name.member',
+    email,
+    role: admin ? 'admin' : 'member',
+    phone_masked: t('api.defaults.demoPhoneMask'),
+    verified: true,
+  }
+  state.wallet = state.wallet || {
+    id: 1,
+    public_id: publicId('wallet', 1),
+    user_id: id,
+    user_public_id: publicId('user', id),
+    balance_xaf: 45000,
+    transactions: [],
+  }
+  writeMock(state)
+
+  return { user: state.user, wallet: state.wallet }
+}
+
+function mockSetLoginOtp(email) {
+  const state = readMock()
+  const otp = mockOtp()
+
+  state.login_otp = {
+    email,
+    otp_hash: mockOtpHash(otp, email),
+    expires_at: Date.now() + 10 * 60 * 1000,
+    attempts: 0,
+  }
+  writeMock(state)
+
+  return otp
+}
+
 export async function login(payload) {
   if (USE_MOCKS) {
-    const state = readMock()
     const email = mockValue(payload, 'email').toLowerCase()
 
-    const id = email.startsWith('admin') ? 1 : state.user?.id || 2
+    if (mockIsAdminEmail(email)) {
+      const otp = mockSetLoginOtp(email)
 
-    state.user = {
-      id,
-      public_id: publicId('user', id),
-      name: email.startsWith('admin') ? t('api.defaults.adminName') : t('api.defaults.memberName'),
-      name_key: email.startsWith('admin') ? 'mock.name.admin' : 'mock.name.member',
-      email,
-      role: email.startsWith('admin') ? 'admin' : 'member',
-      phone_masked: t('api.defaults.demoPhoneMask'),
-      verified: true,
+      return withMockDelay({
+        two_factor_required: true,
+        email,
+        message: t('api.messages.loginOtpSent'),
+        ...(MOCK_OTP_DISCLOSURE ? { dev_otp: otp } : {}),
+      })
     }
-    state.wallet = state.wallet || {
-      id: 1,
-      public_id: publicId('wallet', 1),
-      user_id: id,
-      user_public_id: publicId('user', id),
-      balance_xaf: 45000,
-      transactions: [],
-    }
-    writeMock(state)
 
-    return withMockDelay({ user: state.user, wallet: state.wallet })
+    return withMockDelay(mockApplyLogin(email))
   }
 
   return request('/api/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function verifyLoginOtp(payload) {
+  const email = mockValue(payload, 'email').toLowerCase()
+  const otp = mockValue(payload, 'otp')
+
+  if (USE_MOCKS) {
+    const state = readMock()
+    const record = state.login_otp
+    const message = t('api.errors.invalidOtp')
+
+    if (
+      !record
+      || record.email !== email
+      || record.expires_at <= Date.now()
+      || record.attempts >= 5
+    ) {
+      throw mockValidationError(message, 'otp')
+    }
+
+    if (record.otp_hash !== mockOtpHash(otp, email)) {
+      record.attempts += 1
+      writeMock(state)
+      throw mockValidationError(message, 'otp')
+    }
+
+    delete state.login_otp
+    writeMock(state)
+
+    return withMockDelay({
+      ...mockApplyLogin(email),
+      message: t('api.messages.otpVerified'),
+    })
+  }
+
+  return request('/api/verify-login-otp', {
     method: 'POST',
     body: JSON.stringify(payload),
   })
@@ -416,7 +494,7 @@ export async function requestPasswordReset(payload) {
 
     return withMockDelay({
       message: t('api.messages.resetSent'),
-      dev_otp: otp,
+      ...(MOCK_OTP_DISCLOSURE ? { dev_otp: otp } : {}),
     })
   }
 
@@ -516,7 +594,7 @@ export async function setDemoRole(role) {
       public_id: publicId('user', id),
       name: role === 'admin' ? t('api.defaults.adminName') : t('api.defaults.memberName'),
       name_key: role === 'admin' ? 'mock.name.admin' : 'mock.name.member',
-      email: role === 'admin' ? 'admin@campus.test' : 'member@campus.test',
+      email: role === 'admin' ? MOCK_ADMIN_EMAIL : 'member@campus.test',
       role,
       phone_masked: t('api.defaults.demoPhoneMask'),
       verified: true,
@@ -1801,6 +1879,7 @@ export async function adminAuditLog(id) {
 export const api = {
   getSession,
   login,
+  verifyLoginOtp,
   register,
   requestPasswordReset,
   verifyPasswordResetOtp,

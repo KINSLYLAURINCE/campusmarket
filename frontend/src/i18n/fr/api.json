@@ -24,6 +24,7 @@
     },
     "messages": {
       "accountCreated": "Compte créé. Connectez-vous pour continuer.",
+      "loginOtpSent": "Un code de vérification a été envoyé à votre adresse e-mail.",
       "resetSent": "Si le compte existe, un code de vérification a été envoyé.",
       "otpVerified": "Code de vérification confirmé.",
       "passwordReset": "Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter."

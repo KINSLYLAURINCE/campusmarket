@@ -12,6 +12,7 @@ Route::prefix('api')->group(function (): void {
     Route::get('/session', [AuthController::class, 'session']);
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
+    Route::post('/verify-login-otp', [AuthController::class, 'verifyLoginOtp'])->middleware('throttle:auth');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->middleware('throttle:password-reset');
     Route::post('/verify-reset-otp', [PasswordResetController::class, 'verifyOtp'])->middleware('throttle:password-reset');

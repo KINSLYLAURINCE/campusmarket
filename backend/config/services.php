@@ -15,8 +15,9 @@ return [
     */
 
     'demo' => [
-        'admin_password' => env('DEMO_ADMIN_PASSWORD', 'Admin123!'),
-        'member_password' => env('DEMO_MEMBER_PASSWORD', 'Member123!'),
+        'admin_email' => env('DEMO_ADMIN_EMAIL'),
+        'admin_password' => env('DEMO_ADMIN_PASSWORD'),
+        'member_password' => env('DEMO_MEMBER_PASSWORD'),
     ],
 
     'postmark' => [

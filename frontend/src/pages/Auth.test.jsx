@@ -1,13 +1,23 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Auth from './Auth'
 
+const auth = vi.hoisted(() => ({
+  login: vi.fn(),
+  register: vi.fn(),
+  verifyLoginOtp: vi.fn(),
+}))
+
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ login: vi.fn(), register: vi.fn() }),
+  useAuth: () => auth,
 }))
 
 describe('Auth password fields', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
+
   afterEach(() => {
     cleanup()
   })
@@ -58,5 +68,92 @@ describe('Auth password fields', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show confirmation' }))
 
     expect(confirmation.type).toBe('text')
+  })
+
+  it('shows the verification step after an admin login challenge', async () => {
+    auth.login.mockResolvedValue({
+      two_factor_required: true,
+      email: 'admin@example.com',
+      message: 'A verification code has been sent to your email address.',
+      dev_otp: '123456',
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Auth />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'admin@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'AdminPass123!' },
+    })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1))
+
+    expect(await screen.findByLabelText('Verification code')).toBeTruthy()
+    expect(screen.getByText(/Demo code: 123456/)).toBeTruthy()
+    expect(auth.verifyLoginOtp).not.toHaveBeenCalled()
+  })
+
+  it('verifies the six-digit admin code', async () => {
+    auth.login.mockResolvedValue({
+      two_factor_required: true,
+      email: 'admin@example.com',
+      message: 'A verification code has been sent to your email address.',
+    })
+    auth.verifyLoginOtp.mockResolvedValue({ user: { id: 1, role: 'admin' } })
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Auth />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'admin@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'AdminPass123!' },
+    })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1))
+
+    const otp = await screen.findByLabelText('Verification code')
+    fireEvent.change(otp, { target: { value: '12a3456' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Verify code' }))
+
+    expect(auth.verifyLoginOtp).toHaveBeenCalledWith({
+      email: 'admin@example.com',
+      otp: '123456',
+    })
+  })
+
+  it('ignores duplicate verification submissions while a request is in flight', async () => {
+    auth.login.mockResolvedValue({ two_factor_required: true, email: 'admin@example.com' })
+    auth.verifyLoginOtp.mockReturnValue(new Promise(() => {}))
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Auth />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'admin@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'AdminPass123!' },
+    })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1))
+
+    const otp = await screen.findByLabelText('Verification code')
+    fireEvent.change(otp, { target: { value: '123456' } })
+
+    const verify = screen.getByRole('button', { name: 'Verify code' })
+    fireEvent.click(verify)
+    fireEvent.click(verify)
+
+    expect(auth.verifyLoginOtp).toHaveBeenCalledTimes(1)
   })
 })

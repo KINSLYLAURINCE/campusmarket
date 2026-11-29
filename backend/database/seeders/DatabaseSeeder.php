@@ -8,16 +8,46 @@ use App\Models\Wallet;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::firstOrNew(['email' => 'admin@campusmarket.test']);
-        if (! $admin->exists) {
+        $adminEmail = mb_strtolower(trim((string) config('services.demo.admin_email')));
+        $adminPassword = (string) config('services.demo.admin_password');
+        $knownPasswords = ['Admin123!', 'AdminPass123!', 'SeederAdminPass123!', 'Member123!', 'Password123!'];
+
+        $passwordIsValid = Validator::make(
+            ['password' => $adminPassword],
+            ['password' => ['required', Password::min(16)->mixedCase()->numbers()->symbols()]]
+        )->passes();
+
+        if (! filter_var($adminEmail, FILTER_VALIDATE_EMAIL) || $adminPassword === '') {
+            throw new RuntimeException('Admin credentials are required for database seeding.');
+        }
+
+        if (! $passwordIsValid || in_array($adminPassword, $knownPasswords, true)) {
+            throw new RuntimeException('The configured admin password is too weak.');
+        }
+
+        $conflict = User::query()->where('email', $adminEmail)->first();
+
+        if ($conflict && $conflict->role !== 'admin') {
+            throw new RuntimeException('The configured admin email belongs to another account.');
+        }
+
+        $admin = User::query()->where('role', 'admin')->orderBy('id')->first();
+
+        if (! $admin) {
+            $admin = $conflict ?? new User;
             $admin->forceFill([
                 'name' => 'Campus Admin',
-                'password' => Hash::make(config('services.demo.admin_password', 'Admin123!')),
+                'email' => $adminEmail,
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
                 'phone' => '+237670000001',
                 'is_verified' => true,
@@ -25,11 +55,17 @@ class DatabaseSeeder extends Seeder
             ])->save();
         }
 
+        $memberPassword = (string) config('services.demo.member_password');
+
+        if ($memberPassword === '') {
+            $memberPassword = Str::password(16);
+        }
+
         $member = User::firstOrNew(['email' => 'member@campusmarket.test']);
         if (! $member->exists) {
             $member->forceFill([
                 'name' => 'Amina Njeri',
-                'password' => Hash::make(config('services.demo.member_password', 'Member123!')),
+                'password' => Hash::make($memberPassword),
                 'role' => 'member',
                 'phone' => '+237670000002',
                 'is_verified' => true,

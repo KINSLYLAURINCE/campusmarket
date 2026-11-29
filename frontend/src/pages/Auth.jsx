@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Phone, User } from 'lucide-react'
 import Field from '../components/Field'
@@ -9,33 +9,99 @@ export default function Auth() {
   useLocaleRefresh()
   const location = useLocation()
   const navigate = useNavigate()
-  const { login, register } = useAuth()
+  const { login, register, verifyLoginOtp } = useAuth()
   const [mode, setMode] = useState(location.pathname === '/register' ? 'register' : 'login')
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', password_confirmation: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', password_confirmation: '', otp: '' })
+  const [otpChallenge, setOtpChallenge] = useState(null)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
+  const otpRequestIdRef = useRef(0)
+  const busyRef = useRef(false)
 
   function update(key, value) {
     setForm((current) => ({ ...current, [key]: value }))
     setErrors((current) => ({ ...current, [key]: undefined }))
   }
 
+  function switchMode(next) {
+    otpRequestIdRef.current += 1
+    busyRef.current = false
+    setBusy(false)
+    setMode(next)
+    setOtpChallenge(null)
+    setErrors({})
+  }
+
+  function cancelVerification() {
+    otpRequestIdRef.current += 1
+    busyRef.current = false
+    setBusy(false)
+    setOtpChallenge(null)
+    setForm((current) => ({ ...current, otp: '' }))
+    setErrors({})
+  }
+
   async function submit(event) {
     event.preventDefault()
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     setErrors({})
 
     try {
-      if (mode === 'login') await login({ email: form.email, password: form.password })
-      else await register(form)
+      if (mode === 'login') {
+        const result = await login({ email: form.email, password: form.password })
+
+        if (result?.two_factor_required) {
+          setOtpChallenge({
+            email: result.email || form.email,
+            message: t('auth.twoFactor.defaultSentMessage'),
+            demoOtp: result.dev_otp || '',
+          })
+          return
+        }
+      } else {
+        await register(form)
+      }
+
       navigate(location.state?.from || '/', { replace: true })
     } catch (error) {
       setErrors(error.errors || {})
       setErrors((current) => ({ ...current, form: error.message }))
     } finally {
+      busyRef.current = false
       setBusy(false)
+    }
+  }
+
+  async function verifyOtp(event) {
+    event.preventDefault()
+    if (busyRef.current) return
+    busyRef.current = true
+    const requestId = ++otpRequestIdRef.current
+    setBusy(true)
+    setErrors({})
+
+    try {
+      await verifyLoginOtp({ email: otpChallenge.email, otp: form.otp })
+      if (requestId !== otpRequestIdRef.current) return
+
+      navigate(location.state?.from || '/', { replace: true })
+    } catch (error) {
+      if (requestId !== otpRequestIdRef.current) return
+
+      setErrors(error.errors || {})
+      setErrors((current) => ({
+        ...current,
+        form: error?.errors?.otp?.[0] ? t('api.errors.invalidOtp') : error.message,
+      }))
+    } finally {
+      if (requestId === otpRequestIdRef.current) {
+        busyRef.current = false
+        setBusy(false)
+      }
     }
   }
 
@@ -73,9 +139,10 @@ export default function Auth() {
             type="button"
             role="tab"
             aria-selected={!isRegister}
+            disabled={busy}
             className={`min-h-[42px] flex-1 rounded-lg text-sm font-bold ${!isRegister ? 'bg-ink text-chalk' : 'bg-ink/5 text-ink/60'}`}
             onClick={() => {
-              setMode('login')
+              switchMode('login')
               navigate('/login', { replace: true })
             }}
           >
@@ -85,9 +152,10 @@ export default function Auth() {
             type="button"
             role="tab"
             aria-selected={isRegister}
+            disabled={busy}
             className={`min-h-[42px] flex-1 rounded-lg text-sm font-bold ${isRegister ? 'bg-ink text-chalk' : 'bg-ink/5 text-ink/60'}`}
             onClick={() => {
-              setMode('register')
+              switchMode('register')
               navigate('/register', { replace: true })
             }}
           >
@@ -96,12 +164,14 @@ export default function Auth() {
         </div>
 
         <h2 className="text-2xl font-bold">
-          {isRegister ? t('auth.form.joinTitle') : t('auth.form.welcomeTitle')}
+          {otpChallenge ? t('auth.twoFactor.title') : isRegister ? t('auth.form.joinTitle') : t('auth.form.welcomeTitle')}
         </h2>
         <p className="mt-1 text-sm text-ink/60">
-          {isRegister
-            ? t('auth.form.registerSubtitle')
-            : t('auth.form.loginSubtitle')}
+          {otpChallenge
+            ? t('auth.twoFactor.subtitle')
+            : isRegister
+              ? t('auth.form.registerSubtitle')
+              : t('auth.form.loginSubtitle')}
         </p>
 
         {errors.form && (
@@ -110,78 +180,118 @@ export default function Auth() {
           </p>
         )}
 
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          {isRegister && (
-            <Field label={t('auth.field.fullName')} name="name" autoComplete="name" value={form.name} error={errors.name?.[0]} onChange={(event) => update('name', event.target.value)}>
+        {otpChallenge ? (
+          <form onSubmit={verifyOtp} className="mt-6 space-y-4">
+            <p className="rounded-lg border border-blue/30 bg-blue/10 px-3 py-2 text-sm font-semibold text-blue" role="status">
+              {otpChallenge.message}
+            </p>
+            <p className="text-sm text-ink/60">
+              {t('auth.twoFactor.description', { email: otpChallenge.email })}
+            </p>
+            {otpChallenge.demoOtp && (
+              <p className="font-mono text-xs font-bold text-ink/70">
+                {t('auth.twoFactor.demoCode')} {otpChallenge.demoOtp}
+              </p>
+            )}
+
+            <Field label={t('auth.twoFactor.verificationCode')} name="otp" hint={t('auth.twoFactor.otpHint')} error={errors.otp?.[0]}>
+              <input
+                id="otp"
+                name="otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
+                className="field text-center font-mono text-lg tracking-[0.4em]"
+                value={form.otp}
+                onChange={(event) => update('otp', event.target.value.replace(/\D/g, '').slice(0, 6))}
+                aria-invalid={Boolean(errors.otp)}
+                required
+              />
+            </Field>
+
+            <button type="submit" className="btn btn-amber w-full" disabled={busy}>
+              {busy ? t('auth.twoFactor.verifying') : t('auth.twoFactor.verify')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button type="button" className="text-sm font-bold text-blue hover:underline" disabled={busy} onClick={cancelVerification}>
+              {t('auth.twoFactor.backToSignIn')}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={submit} className="mt-6 space-y-4">
+            {isRegister && (
+              <Field label={t('auth.field.fullName')} name="name" autoComplete="name" value={form.name} error={errors.name?.[0]} onChange={(event) => update('name', event.target.value)}>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+                  <input id="name" name="name" className="field pl-10" autoComplete="name" value={form.name} onChange={(event) => update('name', event.target.value)} aria-invalid={Boolean(errors.name)} />
+                </div>
+              </Field>
+            )}
+
+            <Field label={t('auth.field.email')} name="email" error={errors.email?.[0]}>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
-                <input id="name" name="name" className="field pl-10" autoComplete="name" value={form.name} onChange={(event) => update('name', event.target.value)} aria-invalid={Boolean(errors.name)} />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+                <input id="email" name="email" type="email" className="field pl-10" autoComplete="email" value={form.email} onChange={(event) => update('email', event.target.value)} aria-invalid={Boolean(errors.email)} required />
               </div>
             </Field>
-          )}
 
-          <Field label={t('auth.field.email')} name="email" error={errors.email?.[0]}>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
-              <input id="email" name="email" type="email" className="field pl-10" autoComplete="email" value={form.email} onChange={(event) => update('email', event.target.value)} aria-invalid={Boolean(errors.email)} required />
-            </div>
-          </Field>
+            {isRegister && (
+              <Field label={t('auth.field.phone')} name="phone" hint={t('auth.field.phoneHint')} error={errors.phone?.[0]}>
+                <div className="relative">
+                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+                  <input id="phone" name="phone" type="tel" className="field pl-10" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} aria-invalid={Boolean(errors.phone)} required />
+                </div>
+              </Field>
+            )}
 
-          {isRegister && (
-            <Field label={t('auth.field.phone')} name="phone" hint={t('auth.field.phoneHint')} error={errors.phone?.[0]}>
+            <Field label={t('auth.field.password')} name="password" error={errors.password?.[0]}>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
-                <input id="phone" name="phone" type="tel" className="field pl-10" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} aria-invalid={Boolean(errors.phone)} required />
-              </div>
-            </Field>
-          )}
-
-          <Field label={t('auth.field.password')} name="password" error={errors.password?.[0]}>
-            <div className="relative">
-              <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
-              <input id="password" name="password" type={showPassword ? 'text' : 'password'} className="field pl-10 pr-11" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} aria-invalid={Boolean(errors.password)} required />
-              <button
-                type="button"
-                className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2 text-ink/50 transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-                onClick={() => setShowPassword((current) => !current)}
-                aria-label={showPassword ? t('auth.field.passwordHide') : t('auth.field.passwordShow')}
-                aria-pressed={showPassword}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-              </button>
-            </div>
-          </Field>
-
-          {isRegister && (
-            <Field label={t('auth.field.confirmPassword')} name="password_confirmation" error={errors.password_confirmation?.[0]}>
-              <div className="relative">
-                <input id="password_confirmation" name="password_confirmation" type={showConfirmation ? 'text' : 'password'} className="field pr-11" autoComplete="new-password" value={form.password_confirmation} onChange={(event) => update('password_confirmation', event.target.value)} required />
+                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+                <input id="password" name="password" type={showPassword ? 'text' : 'password'} className="field pl-10 pr-11" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} aria-invalid={Boolean(errors.password)} required />
                 <button
                   type="button"
                   className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2 text-ink/50 transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-                  onClick={() => setShowConfirmation((current) => !current)}
-                  aria-label={showConfirmation ? t('auth.field.confirmationHide') : t('auth.field.confirmationShow')}
-                  aria-pressed={showConfirmation}
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? t('auth.field.passwordHide') : t('auth.field.passwordShow')}
+                  aria-pressed={showPassword}
                 >
-                  {showConfirmation ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                 </button>
               </div>
             </Field>
-          )}
 
-          {!isRegister && (
-            <div className="text-right">
-              <Link to="/forgot-password" className="text-sm font-bold text-blue hover:underline">
-                {t('auth.form.forgotPassword')}
-              </Link>
-            </div>
-          )}
+            {isRegister && (
+              <Field label={t('auth.field.confirmPassword')} name="password_confirmation" error={errors.password_confirmation?.[0]}>
+                <div className="relative">
+                  <input id="password_confirmation" name="password_confirmation" type={showConfirmation ? 'text' : 'password'} className="field pr-11" autoComplete="new-password" value={form.password_confirmation} onChange={(event) => update('password_confirmation', event.target.value)} required />
+                  <button
+                    type="button"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2 text-ink/50 transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                    onClick={() => setShowConfirmation((current) => !current)}
+                    aria-label={showConfirmation ? t('auth.field.confirmationHide') : t('auth.field.confirmationShow')}
+                    aria-pressed={showConfirmation}
+                  >
+                    {showConfirmation ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
+              </Field>
+            )}
 
-          <button type="submit" className="btn btn-amber w-full" disabled={busy}>
-            {busy ? t('auth.form.busy') : isRegister ? t('auth.form.createAccountSubmit') : t('auth.tabs.signIn')}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </form>
+            {!isRegister && (
+              <div className="text-right">
+                <Link to="/forgot-password" className="text-sm font-bold text-blue hover:underline">
+                  {t('auth.form.forgotPassword')}
+                </Link>
+              </div>
+            )}
+
+            <button type="submit" className="btn btn-amber w-full" disabled={busy}>
+              {busy ? t('auth.form.busy') : isRegister ? t('auth.form.createAccountSubmit') : t('auth.tabs.signIn')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        )}
 
         <p className="mt-5 text-center text-xs text-ink/55">
           {t('auth.form.justBrowsing')}{' '}

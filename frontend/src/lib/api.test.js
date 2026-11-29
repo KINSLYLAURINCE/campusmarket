@@ -262,3 +262,66 @@ describe('password reset api', () => {
     expect(readState().password_reset).toBeUndefined()
   })
 })
+
+describe('admin login otp api', () => {
+  it('posts the admin login otp verification payload to the backend', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify({ message: 'ok' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const api = await import('./api')
+
+    await api.verifyLoginOtp({ email: 'admin@example.com', otp: '123456' })
+
+    const urls = fetchMock.mock.calls.map(([url]) => url)
+
+    expect(urls).toContain('/api/verify-login-otp')
+  })
+
+  it('returns a challenge instead of a session for mock admin logins', async () => {
+    const api = await loadMockApi()
+
+    const result = await api.login({ email: 'admin@campus.test', password: 'AdminPass123!' })
+
+    expect(result.two_factor_required).toBe(true)
+    expect(result.email).toBe('admin@campus.test')
+    expect(result).not.toHaveProperty('user')
+    expect(readState().login_otp).toHaveProperty('otp_hash')
+  })
+
+  it('does not treat every admin-prefixed email as the mock admin', async () => {
+    const api = await loadMockApi()
+
+    const result = await api.login({ email: 'other-admin@example.com', password: 'AdminPass123!' })
+
+    expect(result.two_factor_required).toBeUndefined()
+    expect(result.user.role).toBe('member')
+    expect(readState().login_otp).toBeUndefined()
+  })
+
+  it('uses the configured mock admin email from the environment', async () => {
+    vi.stubEnv('VITE_DEMO_ADMIN_EMAIL', 'custom-admin@example.com')
+    const api = await loadMockApi()
+
+    const result = await api.login({ email: 'custom-admin@example.com', password: 'AdminPass123!' })
+
+    expect(result.two_factor_required).toBe(true)
+    expect(result.email).toBe('custom-admin@example.com')
+  })
+
+  it('completes the mock admin login after otp verification', async () => {
+    const api = await loadMockApi()
+    const email = 'admin@campus.test'
+    const challenge = await api.login({ email, password: 'AdminPass123!' })
+
+    const result = await api.verifyLoginOtp({ email, otp: challenge.dev_otp })
+
+    expect(result.user.role).toBe('admin')
+    expect(readState().user.role).toBe('admin')
+    expect(readState().login_otp).toBeUndefined()
+  })
+})
