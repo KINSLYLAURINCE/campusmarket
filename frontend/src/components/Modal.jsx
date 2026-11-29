@@ -2,6 +2,14 @@ import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { useI18n } from '../i18n/LocaleContext'
 
+function getFocusables(panel) {
+  return Array.from(
+    panel?.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ) || [],
+  )
+}
+
 export default function Modal({ open, title, description, onClose, children, footer }) {
   const panelRef = useRef(null)
   const titleId = useId()
@@ -12,15 +20,15 @@ export default function Modal({ open, title, description, onClose, children, foo
     if (!open) return undefined
 
     const previous = document.activeElement
-    const panel = panelRef.current
-    const focusables = () =>
-      Array.from(
-        panel?.querySelectorAll(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ) || [],
-      )
+    getFocusables(panelRef.current)[0]?.focus()
 
-    focusables()[0]?.focus()
+    return () => {
+      previous?.focus?.()
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return undefined
 
     function handleKey(event) {
       if (event.key === 'Escape') {
@@ -29,7 +37,7 @@ export default function Modal({ open, title, description, onClose, children, foo
       }
       if (event.key !== 'Tab') return
 
-      const items = focusables()
+      const items = getFocusables(panelRef.current)
       if (!items.length) return
       const first = items[0]
       const last = items[items.length - 1]
@@ -49,7 +57,6 @@ export default function Modal({ open, title, description, onClose, children, foo
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
-      previous?.focus?.()
     }
   }, [open, onClose])
 
