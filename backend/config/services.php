@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'demo' => [
+        'admin_password' => env('DEMO_ADMIN_PASSWORD', 'Admin123!'),
+        'member_password' => env('DEMO_MEMBER_PASSWORD', 'Member123!'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

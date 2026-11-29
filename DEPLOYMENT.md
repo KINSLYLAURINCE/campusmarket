@@ -96,7 +96,7 @@ Frontend production build config is committed as `frontend/.env.production`:
 - SMTP auth check returned `SMTP_AUTH_OK`.
 - Laravel test email send returned `MAIL_SEND_OK`.
 - Frontend lint passed with warnings only; frontend production build passed.
-- Backend feature suite passed: 86 tests, 364 assertions.
+- Backend feature suite passed: 88 tests, 374 assertions.
 
 ## Redeploy Commands
 
@@ -108,7 +108,6 @@ git pull --ff-only
 cd backend
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
-php artisan db:seed --force
 php artisan storage:link
 php artisan optimize:clear
 php artisan config:cache
@@ -118,6 +117,8 @@ cd ../frontend
 npm ci
 npm run build
 ```
+
+Run `php artisan db:seed --force` only when provisioning a fresh database; do not include it in routine redeploys.
 
 ## Rotate SMTP Credentials Later
 
@@ -139,4 +140,4 @@ systemctl reload php8.3-fpm
 
 - The old `deploycampus.somady.online` domain did not resolve and is not used.
 - Demo accounts created by seeding still use predictable demo passwords; rotate or remove them before real public use.
-- Local git had an unrelated untracked `iublogo.jpg`; it was left untouched.
+- The served logo is the single canonical asset at `frontend/public/iublogo.jpg`.

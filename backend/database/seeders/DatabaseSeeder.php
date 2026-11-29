@@ -14,27 +14,31 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrNew(['email' => 'admin@campusmarket.test']);
-        $admin->forceFill([
-            'name' => 'Campus Admin',
-            'password' => Hash::make(env('DEMO_ADMIN_PASSWORD', 'Admin123!')),
-            'role' => 'admin',
-            'phone' => '+237670000001',
-            'is_verified' => true,
-            'email_verified_at' => now(),
-        ])->save();
+        if (! $admin->exists) {
+            $admin->forceFill([
+                'name' => 'Campus Admin',
+                'password' => Hash::make(config('services.demo.admin_password', 'Admin123!')),
+                'role' => 'admin',
+                'phone' => '+237670000001',
+                'is_verified' => true,
+                'email_verified_at' => now(),
+            ])->save();
+        }
 
         $member = User::firstOrNew(['email' => 'member@campusmarket.test']);
-        $member->forceFill([
-            'name' => 'Amina Njeri',
-            'password' => Hash::make(env('DEMO_MEMBER_PASSWORD', 'Member123!')),
-            'role' => 'member',
-            'phone' => '+237670000002',
-            'is_verified' => true,
-            'email_verified_at' => now(),
-        ])->save();
+        if (! $member->exists) {
+            $member->forceFill([
+                'name' => 'Amina Njeri',
+                'password' => Hash::make(config('services.demo.member_password', 'Member123!')),
+                'role' => 'member',
+                'phone' => '+237670000002',
+                'is_verified' => true,
+                'email_verified_at' => now(),
+            ])->save();
+        }
 
-        Wallet::updateOrCreate(['user_id' => $admin->id], ['balance_xaf' => 0]);
-        Wallet::updateOrCreate(['user_id' => $member->id], ['balance_xaf' => 25000]);
+        Wallet::firstOrCreate(['user_id' => $admin->id], ['balance_xaf' => 0]);
+        Wallet::firstOrCreate(['user_id' => $member->id], ['balance_xaf' => 25000]);
 
         $source = base_path('../frontend/public/images/listings');
         $target = storage_path('app/private/listings');
@@ -65,22 +69,24 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($listings as $listing) {
-            $record = Listing::firstOrNew([
+            $record = Listing::withTrashed()->firstOrNew([
                 'user_id' => $member->id,
                 'title' => $listing['title'],
             ]);
-            $record->forceFill([
-                'description' => $listing['description'],
-                'price_xaf' => $listing['price_xaf'],
-                'category' => $listing['category'],
-                'condition' => $listing['condition'],
-                'status' => 'active',
-                'quantity' => $listing['quantity'],
-                'quantity_sold' => 0,
-                'image_path' => File::exists($target.DIRECTORY_SEPARATOR.$listing['image'])
-                    ? 'listings/'.$listing['image']
-                    : null,
-            ])->save();
+            if (! $record->exists) {
+                $record->forceFill([
+                    'description' => $listing['description'],
+                    'price_xaf' => $listing['price_xaf'],
+                    'category' => $listing['category'],
+                    'condition' => $listing['condition'],
+                    'status' => 'active',
+                    'quantity' => $listing['quantity'],
+                    'quantity_sold' => 0,
+                    'image_path' => File::exists($target.DIRECTORY_SEPARATOR.$listing['image'])
+                        ? 'listings/'.$listing['image']
+                        : null,
+                ])->save();
+            }
         }
     }
 }
