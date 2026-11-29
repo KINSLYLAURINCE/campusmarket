@@ -1,0 +1,62 @@
+{
+  "adminShell": {
+    "nav": {
+      "overview": "Vue d'ensemble",
+      "users": "Utilisateurs",
+      "listings": "Annonces",
+      "reports": "Signalements",
+      "comments": "Commentaires",
+      "orders": "Commandes",
+      "wallets": "Portefeuilles",
+      "auditLog": "Journal d'audit",
+      "auditShort": "Audit",
+      "homeAria": "Accueil de l'administration",
+      "sectionsAria": "Sections d'administration",
+      "mobileAria": "Navigation d'administration"
+    },
+    "console": "Console d'administration",
+    "signOut": "Se déconnecter",
+    "demoRole": "Rôle démo",
+    "switchDemoRole": "Changer le rôle démo",
+    "roleMember": "Membre",
+    "roleAdmin": "Admin",
+    "roleGuest": "Invité",
+    "filters": {
+      "apply": "Appliquer les filtres"
+    },
+    "pagination": {
+      "summary": "Page {{current}} sur {{last}} · {{total}} enregistrements",
+      "previous": "Page précédente",
+      "next": "Page suivante"
+    },
+    "table": {
+      "empty": "Aucun enregistrement trouvé."
+    },
+    "confirm": {
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "working": "Traitement…"
+    },
+    "status": {
+      "active": "actif",
+      "paid": "payé",
+      "resolved": "résolu",
+      "admin": "admin",
+      "sold": "vendu",
+      "hidden": "masqué",
+      "cancelled": "annulé",
+      "dismissed": "rejeté",
+      "refunded": "remboursé",
+      "open": "ouvert",
+      "pending": "en attente",
+      "trashed": "supprimé",
+      "suspended": "suspendu",
+      "topup": "rechargement",
+      "payment": "paiement",
+      "sale": "vente",
+      "refund": "remboursement",
+      "refund_debit": "débit de remboursement",
+      "unknown": "inconnu"
+    }
+  }
+}

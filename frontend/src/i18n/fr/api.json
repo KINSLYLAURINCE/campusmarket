@@ -1,0 +1,40 @@
+{
+  "api": {
+    "errors": {
+      "csrf": "Le cookie de sécurité n'a pas pu être préparé.",
+      "requestFailed": "La requête a échoué avec le statut {{status}}",
+      "invalidOtp": "Le code de vérification est invalide ou a expiré.",
+      "idempotencyKeyInUse": "Cette clé d'idempotence est déjà utilisée.",
+      "listingNotFound": "Annonce introuvable.",
+      "orderNotFound": "Commande introuvable.",
+      "userNotFound": "Utilisateur introuvable.",
+      "reportNotFound": "Signalement introuvable.",
+      "commentNotFound": "Commentaire introuvable.",
+      "insufficientStock": "Stock insuffisant pour cette quantité.",
+      "insufficientPaymentStock": "Stock insuffisant pour finaliser ce paiement.",
+      "insufficientBalance": "Le solde de votre portefeuille est insuffisant pour cette commande.",
+      "insufficientRefundBalance": "Le portefeuille du vendeur n'a pas assez de fonds pour ce remboursement.",
+      "ownRole": "Vous ne pouvez pas modifier votre propre rôle.",
+      "lastAdmin": "Le dernier administrateur ne peut pas être rétrogradé.",
+      "ownSuspension": "Vous ne pouvez pas suspendre votre propre compte.",
+      "soldOutActivation": "Une annonce épuisée ne peut pas être activée.",
+      "onlyPendingCancellation": "Seules les commandes en attente peuvent être annulées.",
+      "idempotencyKeyRequired": "Une clé d'idempotence est requise.",
+      "onlyPaidRefund": "Seules les commandes payées peuvent être remboursées."
+    },
+    "messages": {
+      "accountCreated": "Compte créé. Connectez-vous pour continuer.",
+      "resetSent": "Si le compte existe, un code de vérification a été envoyé.",
+      "otpVerified": "Code de vérification confirmé.",
+      "passwordReset": "Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter."
+    },
+    "defaults": {
+      "adminName": "Admin du campus",
+      "memberName": "Membre du campus",
+      "category": "other",
+      "condition": "good",
+      "phoneMask": "237•••••••••",
+      "demoPhoneMask": "+237 6** *** **7"
+    }
+  }
+}

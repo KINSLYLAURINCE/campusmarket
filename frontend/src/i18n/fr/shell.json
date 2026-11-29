@@ -1,0 +1,46 @@
+{
+  "shell": {
+    "nav": {
+      "board": "Accueil",
+      "sell": "Vendre",
+      "myListings": "Mes annonces",
+      "orders": "Commandes",
+      "wallet": "Portefeuille",
+      "admin": "Admin",
+      "main": "Navigation principale",
+      "mobile": "Navigation mobile"
+    },
+    "homeAria": "Accueil CampusMarket",
+    "signOut": "Se déconnecter",
+    "demoRole": "Rôle démo",
+    "switchDemoRole": "Changer le rôle démo",
+    "roleMember": "Membre",
+    "roleAdmin": "Admin",
+    "roleGuest": "Invité",
+    "walletBalance": "Solde du portefeuille {{amount}}",
+    "signIn": "Se connecter",
+    "language": "Langue",
+    "switchLanguage": "Changer la langue en {{language}}",
+    "english": "EN",
+    "french": "FR",
+    "listing": {
+      "viewListing": "Voir {{title}}",
+      "verifiedSeller": "Vendeur vérifié",
+      "reports": {
+        "one": "{{count}} signalement",
+        "other": "{{count}} signalements"
+      }
+    },
+    "modal": {
+      "close": "Fermer la boîte de dialogue"
+    },
+    "protected": {
+      "adminTitle": "Accès administrateur requis",
+      "adminMessage": "Cette zone est réservée aux modérateurs. Retournez à l'accueil pour continuer votre recherche."
+    },
+    "state": {
+      "loading": "Chargement des annonces",
+      "tryAgain": "Réessayer"
+    }
+  }
+}

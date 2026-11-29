@@ -1,0 +1,46 @@
+{
+  "shell": {
+    "nav": {
+      "board": "Board",
+      "sell": "Sell",
+      "myListings": "My listings",
+      "orders": "Orders",
+      "wallet": "Wallet",
+      "admin": "Admin",
+      "main": "Main navigation",
+      "mobile": "Mobile navigation"
+    },
+    "homeAria": "CampusMarket home",
+    "signOut": "Sign out",
+    "demoRole": "Demo role",
+    "switchDemoRole": "Switch demo role",
+    "roleMember": "Member",
+    "roleAdmin": "Admin",
+    "roleGuest": "Guest",
+    "walletBalance": "Wallet balance {{amount}}",
+    "signIn": "Sign in",
+    "language": "Language",
+    "switchLanguage": "Switch language to {{language}}",
+    "english": "EN",
+    "french": "FR",
+    "listing": {
+      "viewListing": "View {{title}}",
+      "verifiedSeller": "Verified seller",
+      "reports": {
+        "one": "{{count}} report",
+        "other": "{{count}} reports"
+      }
+    },
+    "modal": {
+      "close": "Close dialog"
+    },
+    "protected": {
+      "adminTitle": "Administrator access required",
+      "adminMessage": "This area is reserved for moderators. Return to the board to keep browsing."
+    },
+    "state": {
+      "loading": "Loading notices",
+      "tryAgain": "Try again"
+    }
+  }
+}

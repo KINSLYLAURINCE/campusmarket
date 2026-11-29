@@ -1,0 +1,78 @@
+{
+  "mock": {
+    "category": {
+      "books": "Livres",
+      "electronics": "Électronique",
+      "furniture": "Meubles",
+      "clothing": "Vêtements",
+      "services": "Services",
+      "other": "Autre"
+    },
+    "name": {
+      "admin": "Admin du campus",
+      "amina": "Amina Njeri",
+      "brian": "Brian Tchoumi",
+      "claire": "Claire Mballa",
+      "diane": "Diane Fotso",
+      "esther": "Esther Ngo",
+      "frank": "Frank Manga",
+      "system": "Système",
+      "member": "Membre du campus"
+    },
+    "listing": {
+      "title": {
+        "laptop": "HP EliteBook 840 G7",
+        "notes": "Notes de calcul pour ingénieurs",
+        "desk": "Bureau d'étude IKEA",
+        "calculator": "Calculatrice scientifique"
+      },
+      "description": {
+        "laptop": "Portable 14 pouces propre, 16 Go de RAM, SSD 512 Go, chargeur et housse inclus.",
+        "notes": "Notes de cours complètes avec exercices corrigés et conseils d'examen.",
+        "desk": "Bureau en bois solide, idéal pour une chambre. Remise en main propre uniquement.",
+        "calculator": "Casio fx-991ES Plus avec housse de protection."
+      },
+      "condition": {
+        "likeNew": "Comme neuf",
+        "good": "Bon état"
+      },
+      "meetingPoint": {
+        "library": "Entrée principale de la bibliothèque",
+        "cafeteria": "Cafétéria de la faculté",
+        "hostel": "Parking du dortoir B",
+        "lab": "Bâtiment des labos"
+      }
+    },
+    "report": {
+      "reason": {
+        "payment": "Demande de paiement suspecte hors de CampusMarket",
+        "sold": "Article déjà vendu ailleurs"
+      }
+    },
+    "comment": {
+      "question": "La batterie est-elle toujours au-dessus de 80 % de sa capacité ?",
+      "answer": "Oui, {{percent}} % selon le rapport sur la batterie."
+    },
+    "audit": {
+      "action": {
+        "userRegistered": "utilisateur.inscrit",
+        "listingPublished": "annonce.publiée",
+        "orderCreated": "commande.créée",
+        "reportOpened": "signalement.ouvert",
+        "listingRemoved": "annonce.retirée",
+        "userRoleUpdated": "rôle.utilisateur.misàjour",
+        "userVerificationUpdated": "vérification.utilisateur.miseàjour",
+        "userSuspended": "utilisateur.suspendu",
+        "userUnsuspended": "utilisateur.réactivé",
+        "listingStatusUpdated": "statut.annonce.misàjour",
+        "listingDeleted": "annonce.supprimée",
+        "listingRestored": "annonce.restaurée",
+        "reportResolved": "signalement.résolu",
+        "reportReopened": "signalement.réouvert",
+        "commentDeleted": "commentaire.supprimé",
+        "orderCancelled": "commande.annulée",
+        "orderRefunded": "commande.remboursée"
+      }
+    }
+  }
+}

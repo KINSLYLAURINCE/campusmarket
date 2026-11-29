@@ -1,0 +1,40 @@
+{
+  "api": {
+    "errors": {
+      "csrf": "The security cookie could not be prepared.",
+      "requestFailed": "Request failed with status {{status}}",
+      "invalidOtp": "The verification code is invalid or has expired.",
+      "idempotencyKeyInUse": "That idempotency key is already in use.",
+      "listingNotFound": "Listing not found.",
+      "orderNotFound": "Order not found.",
+      "userNotFound": "User not found.",
+      "reportNotFound": "Report not found.",
+      "commentNotFound": "Comment not found.",
+      "insufficientStock": "There is not enough stock for that quantity.",
+      "insufficientPaymentStock": "There is not enough stock to complete this payment.",
+      "insufficientBalance": "Your wallet balance is too low for this order.",
+      "insufficientRefundBalance": "The seller wallet does not have enough balance for this refund.",
+      "ownRole": "You cannot change your own role.",
+      "lastAdmin": "The final administrator cannot be demoted.",
+      "ownSuspension": "You cannot suspend your own account.",
+      "soldOutActivation": "A sold-out notice cannot be activated.",
+      "onlyPendingCancellation": "Only pending orders can be cancelled.",
+      "idempotencyKeyRequired": "An idempotency key is required.",
+      "onlyPaidRefund": "Only paid orders can be refunded."
+    },
+    "messages": {
+      "accountCreated": "Account created. Sign in to continue.",
+      "resetSent": "If the account exists, a verification code has been sent.",
+      "otpVerified": "Verification code confirmed.",
+      "passwordReset": "Your password has been reset. You can now sign in."
+    },
+    "defaults": {
+      "adminName": "Campus Admin",
+      "memberName": "Campus Member",
+      "category": "other",
+      "condition": "good",
+      "phoneMask": "237•••••••••",
+      "demoPhoneMask": "+237 6** *** **7"
+    }
+  }
+}

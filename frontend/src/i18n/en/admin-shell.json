@@ -1,0 +1,62 @@
+{
+  "adminShell": {
+    "nav": {
+      "overview": "Overview",
+      "users": "Users",
+      "listings": "Listings",
+      "reports": "Reports",
+      "comments": "Comments",
+      "orders": "Orders",
+      "wallets": "Wallets",
+      "auditLog": "Audit log",
+      "auditShort": "Audit",
+      "homeAria": "Admin home",
+      "sectionsAria": "Administration sections",
+      "mobileAria": "Administration navigation"
+    },
+    "console": "Admin console",
+    "signOut": "Sign out",
+    "demoRole": "Demo role",
+    "switchDemoRole": "Switch demo role",
+    "roleMember": "Member",
+    "roleAdmin": "Admin",
+    "roleGuest": "Guest",
+    "filters": {
+      "apply": "Apply filters"
+    },
+    "pagination": {
+      "summary": "Page {{current}} of {{last}} · {{total}} records",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "table": {
+      "empty": "No records found."
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "working": "Working…"
+    },
+    "status": {
+      "active": "active",
+      "paid": "paid",
+      "resolved": "resolved",
+      "admin": "admin",
+      "sold": "sold",
+      "hidden": "hidden",
+      "cancelled": "cancelled",
+      "dismissed": "dismissed",
+      "refunded": "refunded",
+      "open": "open",
+      "pending": "pending",
+      "trashed": "trashed",
+      "suspended": "suspended",
+      "topup": "top-up",
+      "payment": "payment",
+      "sale": "sale",
+      "refund": "refund",
+      "refund_debit": "refund debit",
+      "unknown": "unknown"
+    }
+  }
+}

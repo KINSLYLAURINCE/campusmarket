@@ -1,0 +1,78 @@
+{
+  "mock": {
+    "category": {
+      "books": "Books",
+      "electronics": "Electronics",
+      "furniture": "Furniture",
+      "clothing": "Clothing",
+      "services": "Services",
+      "other": "Other"
+    },
+    "name": {
+      "admin": "Campus Admin",
+      "amina": "Amina Njeri",
+      "brian": "Brian Tchoumi",
+      "claire": "Claire Mballa",
+      "diane": "Diane Fotso",
+      "esther": "Esther Ngo",
+      "frank": "Frank Manga",
+      "system": "System",
+      "member": "Campus member"
+    },
+    "listing": {
+      "title": {
+        "laptop": "HP EliteBook 840 G7",
+        "notes": "Engineering Calculus Notes",
+        "desk": "IKEA Study Desk",
+        "calculator": "Scientific Calculator"
+      },
+      "description": {
+        "laptop": "Clean 14-inch laptop, 16GB RAM, 512GB SSD, includes charger and sleeve.",
+        "notes": "Complete lecture notes with solved problems and exam tips.",
+        "desk": "Sturdy wooden desk, perfect for a dorm room. Pick-up only.",
+        "calculator": "Casio fx-991ES Plus with protective cover."
+      },
+      "condition": {
+        "likeNew": "Like new",
+        "good": "Good"
+      },
+      "meetingPoint": {
+        "library": "Main library entrance",
+        "cafeteria": "Faculty cafeteria",
+        "hostel": "Hostel B parking",
+        "lab": "Lab block"
+      }
+    },
+    "report": {
+      "reason": {
+        "payment": "Suspicious payment request outside CampusMarket",
+        "sold": "Item already sold elsewhere"
+      }
+    },
+    "comment": {
+      "question": "Is the battery still above 80% health?",
+      "answer": "Yes, {{percent}}% according to the battery report."
+    },
+    "audit": {
+      "action": {
+        "userRegistered": "user.registered",
+        "listingPublished": "listing.published",
+        "orderCreated": "order.created",
+        "reportOpened": "report.opened",
+        "listingRemoved": "listing.removed",
+        "userRoleUpdated": "user.role.updated",
+        "userVerificationUpdated": "user.verification.updated",
+        "userSuspended": "user.suspended",
+        "userUnsuspended": "user.unsuspended",
+        "listingStatusUpdated": "listing.status.updated",
+        "listingDeleted": "listing.deleted",
+        "listingRestored": "listing.restored",
+        "reportResolved": "report.resolved",
+        "reportReopened": "report.reopened",
+        "commentDeleted": "comment.deleted",
+        "orderCancelled": "order.cancelled",
+        "orderRefunded": "order.refunded"
+      }
+    }
+  }
+}

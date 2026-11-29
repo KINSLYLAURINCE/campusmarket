@@ -1,0 +1,54 @@
+{
+  "wallet": {
+    "header": {
+      "eyebrow": "Portefeuille campus",
+      "title": "Votre argent, sur le tableau",
+      "subtitle": "Rechargez, payez et suivez tous vos mouvements au même endroit."
+    },
+    "errors": {
+      "loadTitle": "Impossible de charger le portefeuille",
+      "connection": "Vérifiez votre connexion et réessayez.",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+      "requestFailed": "Requête échouée",
+      "requestFailedWithStatus": "{{message}} ({{status}})",
+      "topUp": "Le rechargement n'a pas pu être effectué.",
+      "invalidAmount": "Saisissez un montant entier entre 500 FCFA et 1 000 000 FCFA."
+    },
+    "balance": {
+      "label": "Solde disponible",
+      "currency": "Portefeuille · {{currency}}",
+      "auditNote": "Les paiements sont idempotents et enregistrés dans le journal d'audit."
+    },
+    "actions": {
+      "topUp": "Recharger",
+      "cancel": "Annuler",
+      "adding": "Ajout en cours…",
+      "add": "Ajouter {{amount}}"
+    },
+    "ledger": {
+      "title": "Journal des mouvements",
+      "empty": "Aucun mouvement pour l'instant.",
+      "type": {
+        "topup": "rechargement",
+        "payment": "paiement",
+        "sale": "vente",
+        "refund": "remboursement",
+        "refund_debit": "débit de remboursement"
+      }
+    },
+    "modal": {
+      "title": "Recharger votre portefeuille",
+      "description": "Choisissez un montant. Chaque requête possède une référence unique pour qu'un nouvel essai ne crédite pas deux fois le portefeuille.",
+      "customAmount": "Montant personnalisé (FCFA)",
+      "simulated": "Fournisseur de paiement simulé ; aucun argent réel n'est transféré."
+    },
+    "toasts": {
+      "topUpAdded": "{{amount}} ajouté à votre portefeuille.",
+      "sessionUnverified": "Connecté, mais votre session n'a pas pu être vérifiée.",
+      "login": "Bon retour. Vous êtes connecté.",
+      "register": "Compte créé. Votre portefeuille est prêt.",
+      "logout": "Déconnecté.",
+      "demoRole": "Rôle de démonstration passé à {{role}}."
+    }
+  }
+}

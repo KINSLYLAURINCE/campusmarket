@@ -1,0 +1,49 @@
+{
+  "browse": {
+    "hero": {
+      "kicker": "IUB · ISSTN Dschang · Étudiant à étudiant",
+      "title": "De belles trouvailles, épinglées directement sur le tableau du campus.",
+      "description": "Livres, vélos, lampes et équipements d’occasion proposés par des étudiants que vous connaissez vraiment. Payez depuis votre portefeuille campus en quelques gestes.",
+      "noticeCount": {
+        "one": "{{count}} annonce sur le tableau",
+        "other": "{{count}} annonces sur le tableau"
+      }
+    },
+    "pinListing": "Épingler une annonce",
+    "myNotices": "Mes annonces",
+    "filters": {
+      "ariaLabel": "Filtres des annonces",
+      "searchLabel": "Rechercher des annonces",
+      "searchPlaceholder": "Rechercher un livre, un vélo, une lampe…",
+      "sortLabel": "Trier les annonces",
+      "sortRecent": "Les plus récentes",
+      "sortPriceAsc": "Prix : croissant",
+      "sortPriceDesc": "Prix : décroissant",
+      "categoryAriaLabel": "Filtrer par catégorie"
+    },
+    "category": {
+      "all": "Toutes",
+      "books": "Livres",
+      "electronics": "Électronique",
+      "furniture": "Meubles",
+      "clothing": "Vêtements",
+      "services": "Services",
+      "other": "Autre"
+    },
+    "error": {
+      "title": "Le tableau n’a pas pu se charger",
+      "message": "Vérifiez votre connexion et réessayez. Votre portefeuille et vos annonces sont en sécurité."
+    },
+    "empty": {
+      "mineTitle": "Vous n’avez pas encore épinglé d’annonce",
+      "searchTitle": "Aucune annonce ne correspond à cette recherche",
+      "mineMessage": "Mettez en vente un objet dont vous n’avez plus besoin et il apparaîtra ici.",
+      "searchMessage": "Essayez un autre mot ou effacez le filtre de catégorie pour voir tout le tableau."
+    },
+    "notFound": {
+      "title": "Cette page n’est pas sur le tableau",
+      "message": "Le lien est peut-être ancien ou la page a peut-être été déplacée.",
+      "returnToBoard": "Retour au tableau"
+    }
+  }
+}

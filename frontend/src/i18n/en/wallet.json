@@ -1,0 +1,54 @@
+{
+  "wallet": {
+    "header": {
+      "eyebrow": "Campus wallet",
+      "title": "Your money, on the board",
+      "subtitle": "Top up, pay and review every movement in one place."
+    },
+    "errors": {
+      "loadTitle": "Wallet could not load",
+      "connection": "Check your connection and try again.",
+      "sessionExpired": "Your session expired. Please sign in again.",
+      "requestFailed": "Request failed",
+      "requestFailedWithStatus": "{{message}} ({{status}})",
+      "topUp": "Top-up could not be completed.",
+      "invalidAmount": "Enter a whole amount between 500 FCFA and 1,000,000 FCFA."
+    },
+    "balance": {
+      "label": "Available balance",
+      "currency": "Wallet · {{currency}}",
+      "auditNote": "Payments are idempotent and recorded in the audit log."
+    },
+    "actions": {
+      "topUp": "Top up",
+      "cancel": "Cancel",
+      "adding": "Adding…",
+      "add": "Add {{amount}}"
+    },
+    "ledger": {
+      "title": "Movement ledger",
+      "empty": "No movements yet.",
+      "type": {
+        "topup": "topup",
+        "payment": "payment",
+        "sale": "sale",
+        "refund": "refund",
+        "refund_debit": "refund_debit"
+      }
+    },
+    "modal": {
+      "title": "Top up your wallet",
+      "description": "Choose an amount. Each request has a unique reference so a retry cannot add funds twice.",
+      "customAmount": "Custom amount (FCFA)",
+      "simulated": "Simulated payment provider; no real money moves."
+    },
+    "toasts": {
+      "topUpAdded": "{{amount}} added to your wallet.",
+      "sessionUnverified": "Signed in, but your session could not be verified.",
+      "login": "Welcome back. You are signed in.",
+      "register": "Account created. Your wallet is ready.",
+      "logout": "Signed out.",
+      "demoRole": "Demo role switched to {{role}}."
+    }
+  }
+}
