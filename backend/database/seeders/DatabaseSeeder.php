@@ -13,25 +13,25 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::forceCreate([
+        $admin = User::firstOrNew(['email' => 'admin@campusmarket.test']);
+        $admin->forceFill([
             'name' => 'Campus Admin',
-            'email' => 'admin@campusmarket.test',
             'password' => Hash::make(env('DEMO_ADMIN_PASSWORD', 'Admin123!')),
             'role' => 'admin',
             'phone' => '+237670000001',
             'is_verified' => true,
             'email_verified_at' => now(),
-        ]);
+        ])->save();
 
-        $member = User::forceCreate([
+        $member = User::firstOrNew(['email' => 'member@campusmarket.test']);
+        $member->forceFill([
             'name' => 'Amina Njeri',
-            'email' => 'member@campusmarket.test',
             'password' => Hash::make(env('DEMO_MEMBER_PASSWORD', 'Member123!')),
             'role' => 'member',
             'phone' => '+237670000002',
             'is_verified' => true,
             'email_verified_at' => now(),
-        ]);
+        ])->save();
 
         Wallet::updateOrCreate(['user_id' => $admin->id], ['balance_xaf' => 0]);
         Wallet::updateOrCreate(['user_id' => $member->id], ['balance_xaf' => 25000]);
@@ -65,9 +65,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($listings as $listing) {
-            Listing::forceCreate([
+            $record = Listing::firstOrNew([
                 'user_id' => $member->id,
                 'title' => $listing['title'],
+            ]);
+            $record->forceFill([
                 'description' => $listing['description'],
                 'price_xaf' => $listing['price_xaf'],
                 'category' => $listing['category'],
@@ -78,7 +80,7 @@ class DatabaseSeeder extends Seeder
                 'image_path' => File::exists($target.DIRECTORY_SEPARATOR.$listing['image'])
                     ? 'listings/'.$listing['image']
                     : null,
-            ]);
+            ])->save();
         }
     }
 }
