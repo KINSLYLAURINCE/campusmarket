@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Auth from './Auth'
@@ -92,7 +92,9 @@ describe('Auth password fields', () => {
     })
     fireEvent.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1))
 
-    expect(await screen.findByLabelText('Verification code')).toBeTruthy()
+    const otp = await screen.findByLabelText('Verification code')
+    expect(otp).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(otp))
     expect(screen.getByText(/Demo code: 123456/)).toBeTruthy()
     expect(auth.verifyLoginOtp).not.toHaveBeenCalled()
   })

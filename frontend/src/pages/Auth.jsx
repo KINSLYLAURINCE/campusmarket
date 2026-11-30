@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Phone, User } from 'lucide-react'
 import Field from '../components/Field'
@@ -19,6 +19,7 @@ export default function Auth() {
   const [showConfirmation, setShowConfirmation] = useState(false)
   const otpRequestIdRef = useRef(0)
   const busyRef = useRef(false)
+  const otpInputRef = useRef(null)
 
   function update(key, value) {
     setForm((current) => ({ ...current, [key]: value }))
@@ -42,6 +43,12 @@ export default function Auth() {
     setForm((current) => ({ ...current, otp: '' }))
     setErrors({})
   }
+
+  useEffect(() => {
+    if (!otpChallenge) return
+    otpInputRef.current?.focus()
+    otpInputRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [otpChallenge])
 
   async function submit(event) {
     event.preventDefault()
@@ -196,6 +203,7 @@ export default function Auth() {
 
             <Field label={t('auth.twoFactor.verificationCode')} name="otp" hint={t('auth.twoFactor.otpHint')} error={errors.otp?.[0]}>
               <input
+                ref={otpInputRef}
                 id="otp"
                 name="otp"
                 inputMode="numeric"
