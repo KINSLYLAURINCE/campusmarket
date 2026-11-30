@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreListingRequest extends FormRequest
 {
+    use RejectsProtectedAttributes;
+
     public function authorize(): bool
     {
         return true;
@@ -21,6 +23,7 @@ class StoreListingRequest extends FormRequest
             'condition' => ['required', 'string', 'in:New,Like new,Good,Fair'],
             'quantity' => ['required', 'integer', 'min:0', 'max:10000'],
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            ...$this->protectedAttributeRules(),
         ];
     }
 }

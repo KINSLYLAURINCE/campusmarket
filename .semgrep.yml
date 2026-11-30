@@ -1,0 +1,21 @@
+rules:
+  - id: laravel-unsafe-mass-assignment
+    languages:
+      - php
+    severity: ERROR
+    message: Unsafe mass assignment from request input. Use validated or explicit fields instead of all() or input().
+    patterns:
+      - pattern-either:
+          - pattern: $MODEL::create($REQ->all(...))
+          - pattern: $MODEL::create($REQ->input(...))
+          - pattern: $MODEL::update($REQ->all(...))
+          - pattern: $MODEL::update($REQ->input(...))
+          - pattern: $MODEL->fill($REQ->all(...))
+          - pattern: $MODEL->fill($REQ->input(...))
+          - pattern: $MODEL->update($REQ->all(...))
+          - pattern: $MODEL->update($REQ->input(...))
+          - pattern: $MODEL::firstOrCreate(..., $REQ->all(...))
+          - pattern: $MODEL::updateOrCreate(..., $REQ->all(...))
+      - metavariable-regex:
+          metavariable: $REQ
+          regex: '\$(request|req)[A-Za-z0-9_]*'

@@ -26,6 +26,16 @@ class ListingApiTest extends TestCase
             ->assertJsonMissing(['title' => 'Sold bike']);
     }
 
+    public function test_all_category_filter_is_case_insensitive(): void
+    {
+        $seller = User::factory()->create();
+        $listing = Listing::factory()->create(['user_id' => $seller->id, 'category' => 'Books']);
+
+        $this->getJson('/api/listings?category=all')
+            ->assertOk()
+            ->assertJsonFragment(['id' => $listing->id]);
+    }
+
     public function test_stock_is_required_when_pinning_a_notice(): void
     {
         $user = User::factory()->create();

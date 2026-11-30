@@ -2,10 +2,23 @@
 
 namespace App\Providers;
 
+use App\Models\Comment;
+use App\Models\Listing;
+use App\Models\Order;
+use App\Models\Report;
+use App\Models\User;
+use App\Models\Wallet;
+use App\Policies\CommentPolicy;
+use App\Policies\ListingPolicy;
+use App\Policies\OrderPolicy;
+use App\Policies\ReportPolicy;
+use App\Policies\UserPolicy;
+use App\Policies\WalletPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -54,5 +67,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('payments', fn (Request $request): Limit => Limit::perMinute(20)
             ->by($request->user()?->id ?: $request->ip()));
+
+        Gate::define('access-admin', static fn (User $user): bool => $user->isAdmin());
+
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Report::class, ReportPolicy::class);
+        Gate::policy(Comment::class, CommentPolicy::class);
+        Gate::policy(Wallet::class, WalletPolicy::class);
+        Gate::policy(Listing::class, ListingPolicy::class);
+        Gate::policy(Order::class, OrderPolicy::class);
     }
 }

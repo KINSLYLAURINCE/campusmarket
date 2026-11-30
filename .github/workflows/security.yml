@@ -1,0 +1,220 @@
+name: security
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      zap_target_url:
+        description: ZAP baseline target URL
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout (v4)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup PHP (v2)
+        uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          extensions: bcmath, curl, dom, fileinfo, intl, mbstring, pdo_sqlite, sqlite3, zip
+          coverage: none
+      - name: Validate composer files
+        run: composer validate --strict --no-check-publish
+      - name: Install composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+      - name: Pint
+        run: vendor/bin/pint --test
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --error-format=github
+      - name: PHPUnit
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan test
+      - name: Composer audit
+        run: composer audit --locked
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout (v4)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup Node (v4)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install npm dependencies
+        run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest
+        run: npm test
+      - name: npm audit
+        run: npm run audit -- --audit-level=high
+      - name: Build
+        run: npm run build
+        env:
+          VITE_USE_MOCKS: 'false'
+
+  sast:
+    name: sast
+    runs-on: ubuntu-latest
+    env:
+      SEMGREP_SEND_METRICS: 'off'
+    steps:
+      - name: Checkout (v4)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup Python (v6)
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Semgrep
+        run: |
+          python -m pip install --disable-pip-version-check semgrep==1.187.0
+          semgrep scan --config .semgrep.yml --error --sarif --output semgrep.sarif
+      - name: Upload Semgrep SARIF
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          if-no-files-found: ignore
+
+  osv:
+    name: osv
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932
+    with:
+      scan-args: |-
+        --lockfile=./backend/composer.lock
+        --lockfile=./frontend/package-lock.json
+      fail-on-vuln: true
+      upload-sarif: false
+    permissions:
+      contents: read
+      actions: read
+
+  sbom:
+    name: sbom
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (v4)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup Python (v6)
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Generate CycloneDX SBOMs
+        run: |
+          python scripts/generate-sbom.py
+          python scripts/generate-sbom.py --check
+      - name: Generate backend SPDX SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610
+        with:
+          path: backend
+          format: spdx-json
+          output-file: sbom/backend.spdx.json
+          dependency-snapshot: false
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Generate frontend SPDX SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610
+        with:
+          path: frontend
+          format: spdx-json
+          output-file: sbom/frontend.spdx.json
+          dependency-snapshot: false
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Upload SBOMs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sbom
+          path: sbom/*.json
+
+  native:
+    name: native
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (v4)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Native parser tests
+        run: make -C native test
+      - name: Native sanitizer tests
+        run: make -C native asan
+      - name: Build fuzz target
+        run: make -C native fuzz
+      - name: Upload fuzz target
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-fuzz-target
+          path: native/fuzz
+
+  zap-baseline:
+    name: zap-baseline
+    runs-on: ubuntu-latest
+    env:
+      ZAP_TARGET_URL: ${{ github.event.inputs.zap_target_url || vars.ZAP_TARGET_URL }}
+    steps:
+      - name: Checkout (v4)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Resolve target
+        id: target
+        run: |
+          if [ -z "${ZAP_TARGET_URL:-}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ZAP baseline skipped; set ZAP_TARGET_URL or zap_target_url input."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: ZAP baseline
+        if: steps.target.outputs.configured == 'true'
+        uses: zaproxy/action-baseline@6c5a007541891231cd9e0ddec25d4f25c59c9874
+        with:
+          target: ${{ env.ZAP_TARGET_URL }}
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: zap-baseline
+
+  security-status:
+    name: security-status
+    if: always()
+    needs:
+      - backend
+      - frontend
+      - sast
+      - osv
+      - sbom
+      - native
+      - zap-baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aggregate results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "::error::At least one security check failed"
+              exit 1
+            fi
+          done

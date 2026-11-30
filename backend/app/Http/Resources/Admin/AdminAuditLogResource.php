@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Support\Audit;
 use App\Support\AuditTargets;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,7 +21,7 @@ class AdminAuditLogResource extends JsonResource
             'target_type' => $this->target_type,
             'target_id' => $this->target_id,
             'target_public_id' => AuditTargets::publicId($this->target_type, $this->target_id),
-            'meta' => $this->meta,
+            'meta' => Audit::sanitizeMeta(is_array($this->meta) ? $this->meta : []),
             'ip' => $this->ip,
             'user_agent' => $this->user_agent,
             'created_at' => $this->created_at,

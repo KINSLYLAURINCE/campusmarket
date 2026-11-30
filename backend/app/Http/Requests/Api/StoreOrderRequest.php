@@ -7,6 +7,8 @@ use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends FormRequest
 {
+    use RejectsProtectedAttributes;
+
     public function authorize(): bool
     {
         return true;
@@ -18,6 +20,7 @@ class StoreOrderRequest extends FormRequest
             'listing_public_id' => ['required', 'string', 'uuid', Rule::exists('listings', 'public_id')->whereNull('deleted_at')],
             'quantity' => ['required', 'integer', 'min:1', 'max:10000'],
             'idempotency_key' => ['required', 'string', 'max:100'],
+            ...$this->protectedAttributeRules(),
         ];
     }
 }

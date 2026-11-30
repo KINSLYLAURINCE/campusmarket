@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\IndexListingsRequest;
 use App\Http\Requests\Api\StoreListingRequest;
 use App\Http\Requests\Api\StoreReportRequest;
 use App\Http\Requests\Api\UpdateListingRequest;
@@ -15,11 +16,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class ListingController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexListingsRequest $request): JsonResponse
     {
+        $perPage = max(1, min(50, $request->integer('per_page', 50)));
         $mine = filter_var($request->input('mine'), FILTER_VALIDATE_BOOLEAN);
         $query = Listing::query()->with('user');
 
@@ -36,8 +39,10 @@ class ListingController extends Controller
             });
         }
 
-        if ($request->filled('category') && $request->string('category')->toString() !== 'All') {
-            $query->where('category', $request->string('category'));
+        $category = trim($request->string('category')->toString());
+
+        if ($category !== '' && strcasecmp($category, 'all') !== 0) {
+            $query->where('category', $category);
         }
 
         if ($mine) {
@@ -61,7 +66,7 @@ class ListingController extends Controller
         }
 
         return response()->json([
-            'data' => ListingResource::collection($query->get()),
+            'data' => ListingResource::collection($query->limit($perPage)->get()),
         ]);
     }
 
@@ -158,6 +163,50 @@ class ListingController extends Controller
             ->header('Content-Type', $mime)
             ->header('Cache-Control', 'private, max-age=3600')
             ->header('X-Content-Type-Options', 'nosniff');
+    }
+
+    public static function hasValidImageSignature(Request $request): bool
+    {
+        $queryKeys = array_keys($request->query());
+        sort($queryKeys);
+
+        if ($queryKeys !== ['expires', 'signature']) {
+            return false;
+        }
+
+        $expires = $request->query('expires');
+        $signature = $request->query('signature');
+
+        if (! is_string($expires) || ! ctype_digit($expires) || ! is_string($signature) || (int) $expires < now()->timestamp) {
+            return false;
+        }
+
+        $routeListing = $request->route('listing');
+        $publicId = $routeListing instanceof Listing ? $routeListing->public_id : $routeListing;
+
+        if (! is_string($publicId) || $publicId === '') {
+            return false;
+        }
+
+        foreach (['api.listings.image', 'api.v1.listings.image'] as $name) {
+            $candidate = URL::temporarySignedRoute(
+                $name,
+                now()->setTimestamp((int) $expires),
+                ['listing' => $publicId]
+            );
+
+            parse_str((string) parse_url($candidate, PHP_URL_QUERY), $query);
+
+            if (
+                isset($query['expires'], $query['signature'])
+                && (int) $query['expires'] === (int) $expires
+                && hash_equals((string) $query['signature'], $signature)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function storeImage(Request $request): string

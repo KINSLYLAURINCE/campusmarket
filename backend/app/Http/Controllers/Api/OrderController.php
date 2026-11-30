@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\IndexOrdersRequest;
 use App\Http\Requests\Api\PayOrderRequest;
 use App\Http\Requests\Api\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
@@ -18,13 +19,16 @@ use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(IndexOrdersRequest $request): JsonResponse
     {
+        $perPage = max(1, min(50, $request->integer('per_page', 50)));
+        $userId = auth()->id();
+
         $orders = Order::query()
             ->with(['listing', 'seller'])
-            ->where('buyer_id', auth()->id())
-            ->orWhere('seller_id', auth()->id())
+            ->where(fn ($query) => $query->where('buyer_id', $userId)->orWhere('seller_id', $userId))
             ->latest()
+            ->limit($perPage)
             ->get();
 
         return response()->json(['data' => OrderResource::collection($orders)]);

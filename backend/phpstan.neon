@@ -1,0 +1,43 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    ignoreErrors:
+        -
+            identifier: property.notFound
+            paths:
+                - app/Http/Resources/*
+                - app/Models/Concerns/HasPublicId.php
+                - app/Models/Listing.php
+                - app/Http/Controllers/Api/CommentController.php
+                - app/Http/Controllers/Api/ListingController.php
+        -
+            identifier: method.notFound
+            paths:
+                - app/Http/Resources/*
+        -
+            identifier: nullCoalesce.offset
+            path: app/Http/Controllers/Api/ListingController.php
+            count: 1
+        -
+            identifier: argument.type
+            path: app/Http/Controllers/Auth/VerifyEmailController.php
+            count: 1
+        -
+            identifier: function.alreadyNarrowedType
+            path: app/Http/Middleware/EnsureNotSuspended.php
+            count: 1
+        -
+            identifier: return.type
+            path: app/Http/Requests/Auth/LoginRequest.php
+            count: 1
+        -
+            identifier: nullsafe.neverNull
+            path: app/Http/Resources/AuditLogResource.php
+            count: 1
