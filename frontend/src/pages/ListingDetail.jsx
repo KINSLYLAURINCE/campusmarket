@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import ListingVisual from '../components/ListingVisual'
 import Modal from '../components/Modal'
+import { Reveal } from '../components/motion/Reveal'
 import StatePanel from '../components/StatePanel'
 import Field from '../components/Field'
 import { useAuth } from '../context/AuthContext'
@@ -163,7 +164,7 @@ export default function ListingDetail() {
 
   if (state === 'loading') {
     return (
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-4xl pt-16 sm:pt-20">
         <StatePanel variant="loading" />
       </div>
     )
@@ -171,15 +172,17 @@ export default function ListingDetail() {
 
   if (state === 'error') {
     return (
-      <StatePanel
-        variant="error"
-        title={t('listings.notFound')}
-        message={t('listings.detail.loadError')}
-        onRetry={() => {
-          setState('loading')
-          load()
-        }}
-      />
+      <div className="pt-16 sm:pt-20">
+        <StatePanel
+          variant="error"
+          title={t('listings.notFound')}
+          message={t('listings.detail.loadError')}
+          onRetry={() => {
+            setState('loading')
+            load()
+          }}
+        />
+      </div>
     )
   }
 
@@ -188,12 +191,13 @@ export default function ListingDetail() {
   const sellerName = displayValue(listing, 'seller_name', 'seller_name_key')
 
   return (
-    <div className="space-y-6">
-      <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-ink/60 hover:text-ink">
+    <div className="space-y-6 pt-16 sm:pt-20">
+      <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-chalk/70 transition-colors hover:text-amber">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t('listings.backToBoard')}
       </Link>
 
+      <Reveal zoom>
       <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
         <section className="slip overflow-hidden bg-paper">
           <div className="aspect-[4/3] sm:aspect-[3/2] lg:aspect-auto lg:h-full lg:min-h-[420px]">
@@ -300,7 +304,9 @@ export default function ListingDetail() {
           </div>
         </section>
       </div>
+      </Reveal>
 
+      <Reveal zoom>
       <section className="slip p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <MessageSquare className="h-5 w-5 text-blue" aria-hidden="true" />
@@ -347,6 +353,7 @@ export default function ListingDetail() {
           </form>
         )}
       </section>
+      </Reveal>
 
       <Modal
         open={buyOpen}

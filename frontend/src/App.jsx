@@ -74,6 +74,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           <Route
@@ -95,8 +96,6 @@ export default function App() {
             <Route path="audit-logs" element={<AdminAuditLogs />} />
             <Route path="*" element={<NotFound />} />
           </Route>
-
-          <Route path="*" element={<NotFound />} />
         </Routes>
         <Toast />
       </AuthProvider>

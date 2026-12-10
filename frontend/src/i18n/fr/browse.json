@@ -11,6 +11,21 @@
     },
     "pinListing": "Épingler une annonce",
     "myNotices": "Mes annonces",
+    "browseBoard": "Parcourir le tableau",
+    "immersive": {
+      "scrollCue": "Faire défiler pour explorer",
+      "noticesLabel": "annonces épinglées sur le tableau"
+    },
+    "journey": {
+      "kicker": "Parcourir les rayons",
+      "title": "Chaque recoin du campus, à portée de glissement.",
+      "description": "Continuez à faire défiler et dérivez le long de chaque rayon du tableau. Touchez-en un pour filtrer les annonces instantanément.",
+      "ctaHint": "Touchez un rayon pour filtrer le tableau"
+    },
+    "finale": {
+      "title": "Vos objets peuvent devenir les trésors de quelqu'un.",
+      "description": "Épinglez ce dont vous n'avez plus besoin, soyez payé depuis votre portefeuille campus et gardez le tableau vivant pour l'étudiant suivant."
+    },
     "filters": {
       "ariaLabel": "Filtres des annonces",
       "searchLabel": "Rechercher des annonces",

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Phone, User } from 'lucide-react'
 import Field from '../components/Field'
+import { Reveal } from '../components/motion/Reveal'
 import { useAuth } from '../context/AuthContext'
 import { t, useLocaleRefresh } from '../i18n/LocaleContext'
 
@@ -115,8 +116,9 @@ export default function Auth() {
   const isRegister = mode === 'register'
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="slip hidden flex-col justify-between overflow-hidden bg-ink p-8 text-chalk lg:flex">
+    <Reveal zoom className="mx-auto max-w-5xl pt-16 sm:pt-20">
+    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <section className="hidden flex-col justify-between overflow-hidden rounded-[14px] border border-chalk/20 bg-chalk/10 p-8 text-chalk shadow-[0_24px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md lg:flex">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber">{t('auth.login.kicker')}</p>
           <h1 className="mt-4 text-3xl font-bold leading-tight">
@@ -137,7 +139,6 @@ export default function Auth() {
             {t('auth.login.stepLedger')}
           </li>
         </ul>
-        <p className="mt-10 font-mono text-xs text-chalk/45">{t('auth.login.course')}</p>
       </section>
 
       <section className="slip p-6 sm:p-8">
@@ -309,5 +310,6 @@ export default function Auth() {
         </p>
       </section>
     </div>
+    </Reveal>
   )
 }

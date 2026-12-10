@@ -210,6 +210,16 @@
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
   }
+
+  .full-bleed {
+    position: relative;
+    left: 50%;
+    right: 50%;
+    width: 100svw;
+    max-width: 100svw;
+    margin-left: -50svw;
+    margin-right: -50svw;
+  }
 }
 
 @keyframes slip-in {

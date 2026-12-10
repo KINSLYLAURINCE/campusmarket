@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Eye, EyeOff, KeyRound, LockKeyhole, Mail, ShieldCheck } from 'lucide-react'
 import Field from '../components/Field'
+import { Reveal } from '../components/motion/Reveal'
 import { useAuth } from '../context/AuthContext'
 import { isMockMode, requestPasswordReset, resetPassword, verifyPasswordResetOtp } from '../lib/api'
 import { t, useLocaleRefresh } from '../i18n/LocaleContext'
@@ -107,8 +108,9 @@ export default function PasswordReset() {
   const stepLabel = t('auth.reset.stepLabel', { step: stepNumber })
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="slip hidden flex-col justify-between overflow-hidden bg-ink p-8 text-chalk lg:flex">
+    <Reveal zoom className="mx-auto max-w-5xl pt-16 sm:pt-20">
+    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <section className="hidden flex-col justify-between overflow-hidden rounded-[14px] border border-chalk/20 bg-chalk/10 p-8 text-chalk shadow-[0_24px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md lg:flex">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber">{t('auth.reset.kicker')}</p>
           <h1 className="mt-4 text-3xl font-bold leading-tight">
@@ -340,5 +342,6 @@ export default function PasswordReset() {
         </p>
       </section>
     </div>
+    </Reveal>
   )
 }

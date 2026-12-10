@@ -11,6 +11,21 @@
     },
     "pinListing": "Pin a listing",
     "myNotices": "My notices",
+    "browseBoard": "Browse the board",
+    "immersive": {
+      "scrollCue": "Scroll to explore",
+      "noticesLabel": "notices pinned on the board"
+    },
+    "journey": {
+      "kicker": "Walk the aisles",
+      "title": "Every corner of campus, one glide away.",
+      "description": "Keep scrolling and drift past each aisle of the board. Tap one to filter the listings instantly.",
+      "ctaHint": "Tap an aisle to filter the board"
+    },
+    "finale": {
+      "title": "Your stuff could be someone's treasure.",
+      "description": "Pin what you no longer need, get paid from your campus wallet, and keep the board alive for the next student."
+    },
     "filters": {
       "ariaLabel": "Listing filters",
       "searchLabel": "Search listings",

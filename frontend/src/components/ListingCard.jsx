@@ -1,8 +1,17 @@
 import { Link } from 'react-router-dom'
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'motion/react'
 import { BadgeCheck, Flag } from 'lucide-react'
 import ListingVisual from './ListingVisual'
 import { formatMoney } from '../lib/format'
 import { displayValue, t, useLocaleRefresh } from '../i18n/LocaleContext'
+import { motionConfig } from '../lib/motion-config'
+import { springs } from '../lib/motion-tokens'
 
 const conditionKeys = {
   new: 'listings.condition.new',
@@ -14,6 +23,46 @@ const conditionKeys = {
 
 export default function ListingCard({ listing, index = 0 }) {
   useLocaleRefresh()
+  const reduce = useReducedMotion()
+  const tiltEnabled = !reduce && motionConfig.shouldAnimate()
+
+  const rotateX = useMotionValue(0)
+  const rotateY = useMotionValue(0)
+  const smoothRotateX = useSpring(rotateX, {
+    stiffness: springs.gentle.stiffness,
+    damping: springs.gentle.damping,
+  })
+  const smoothRotateY = useSpring(rotateY, {
+    stiffness: springs.gentle.stiffness,
+    damping: springs.gentle.damping,
+  })
+  const glareX = useMotionValue(50)
+  const glareY = useMotionValue(50)
+  const glare = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.22), transparent 65%)`
+
+  const handlePointerMove = (event) => {
+    if (!tiltEnabled) return
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      !window.matchMedia('(pointer: fine)').matches
+    ) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const px = (event.clientX - rect.left) / rect.width
+    const py = (event.clientY - rect.top) / rect.height
+    rotateY.set((px - 0.5) * 14)
+    rotateX.set((0.5 - py) * 11)
+    glareX.set(px * 100)
+    glareY.set(py * 100)
+  }
+
+  const handlePointerLeave = () => {
+    rotateX.set(0)
+    rotateY.set(0)
+    glareX.set(50)
+    glareY.set(50)
+  }
+
   const reportCount = Number(listing.reports_count ?? listing.reports ?? 0)
   const title = displayValue(listing, 'title', 'title_key')
   const description = displayValue(listing, 'description', 'description_key')
@@ -25,29 +74,46 @@ export default function ListingCard({ listing, index = 0 }) {
   const condition = conditionKey ? t(conditionKey) : listing.condition
 
   return (
-    <article
-      className="slip slip-enter group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_-28px_rgba(20,32,31,0.7)]"
-      style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
+    <motion.article
+      data-index={index}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="slip group relative flex h-full flex-col overflow-hidden will-change-transform"
+      style={
+        tiltEnabled
+          ? {
+              rotateX: smoothRotateX,
+              rotateY: smoothRotateY,
+              transformPerspective: 900,
+            }
+          : undefined
+      }
     >
       <span
         aria-hidden="true"
-        className="absolute left-1/2 top-2 z-10 h-3 w-3 -translate-x-1/2 rounded-full border border-ink/25 bg-ink shadow-[0_2px_3px_rgba(20,32,31,0.35)]"
+        className="absolute left-1/2 top-2 z-30 h-3 w-3 -translate-x-1/2 rounded-full border border-ink/25 bg-ink shadow-[0_2px_3px_rgba(20,32,31,0.35)]"
+      />
+
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={tiltEnabled ? { background: glare } : undefined}
       />
 
       <Link
         to={`/listings/${listing.public_id}`}
-        className="block aspect-[4/3] overflow-hidden bg-paper"
+        className="relative z-10 block aspect-[4/3] shrink-0 overflow-hidden bg-paper"
         aria-label={t('shell.listing.viewListing', { title: title })}
       >
         <ListingVisual
           art={listing.art}
           imageUrl={listing.image_url}
           title={title}
-          className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="transition-transform duration-500 ease-out group-hover:scale-[1.06]"
         />
       </Link>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="relative z-10 flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <span className="price-tag">{formatMoney(listing.price_xaf)}</span>
           <span className="mt-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/55">
@@ -85,6 +151,6 @@ export default function ListingCard({ listing, index = 0 }) {
           </span>
         </div>
       </div>
-    </article>
+    </motion.article>
   )
 }
